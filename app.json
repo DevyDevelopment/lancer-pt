@@ -1,0 +1,76 @@
+{
+  "expo": {
+    "name": "Lancer PT",
+    "slug": "lancer-pt",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0C0C0B"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.lancerbattalion.lancerpt",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Camera is required for AI-powered push-up and plank form detection.",
+        "NSLocationWhenInUseUsageDescription": "GPS is required for the mile run tracking.",
+        "NSMicrophoneUsageDescription": "Microphone may be used during PT sessions.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFCC01"
+      },
+      "package": "com.lancerbattalion.lancerpt",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "VIBRATE",
+        "RECEIVE_BOOT_COMPLETED",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Camera is required for AI-powered PT form detection."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "GPS is required for mile run tracking."
+        }
+      ],
+      "expo-font",
+      "expo-screen-orientation",
+      "expo-audio"
+    ],
+    "extra": {},
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      },
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
+  }
+}

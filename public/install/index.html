@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Get Lancer PT</title>
+    <meta name="description" content="Get Lancer PT on your iPhone." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0C0C0B" />
+    <link rel="icon" href="/icons/icon-192.png" />
+    <style>
+      :root { color-scheme: dark; }
+      html { background: #0C0C0B; -webkit-text-size-adjust: 100%; }
+      body { margin: 0; color: #fff; font: 17px/1.5 system-ui, -apple-system, sans-serif; }
+      main { max-width: 600px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 48px) 24px calc(env(safe-area-inset-bottom) + 96px); }
+      header img { width: 76px; height: 76px; border-radius: 17px; display: block; }
+      h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.02em; margin: 24px 0 8px; }
+      h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+      h3 { font-size: 17px; margin: 32px 0 0; }
+      p { margin: 0 0 16px; color: #D1D5DB; }
+      a { color: #FFCC01; text-underline-offset: 3px; }
+      b { color: #fff; }
+      section { margin-top: 48px; padding-top: 32px; border-top: 1px solid #33322E; }
+      ol { list-style: none; margin: 8px 0 0; padding: 0; counter-reset: step; }
+      li { counter-increment: step; display: flex; gap: 16px; padding: 14px 0; color: #D1D5DB; }
+      li + li { border-top: 1px solid #24231F; }
+      li::before { content: counter(step); flex: none; width: 20px; color: #FFCC01; font-weight: 700; }
+      .button {
+        display: inline-block; margin: 4px 0; padding: 13px 22px; border-radius: 12px;
+        background: #FFCC01; color: #0C0C0B; font-weight: 600; text-decoration: none;
+      }
+      .button.plain { background: #24231F; color: #fff; }
+      .address { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
+      :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      .phone-only { display: none; }
+      .on-phone .phone-only { display: block; }
+      .on-phone .computer-only { display: none; }
+    </style>
+    <script>
+      if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.className = 'on-phone';
+    </script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="/icons/apple-touch-icon.png" alt="" />
+        <h1>Get Lancer PT on your iPhone</h1>
+        <!-- The iPhone app parts are hidden until LancerPT.ipa is up. To show them: remove the three "hidden"
+             attributes below and the one in ../index.html, delete the next line, and fix ShareAppScreen.js. -->
+        <p>You need an access key from your battalion.</p>
+        <p hidden>There are two versions, with the same scores and leaderboard. Pick the web version unless you have a computer and don't mind using it every week. You need an access key from your battalion for both.</p>
+      </header>
+
+      <section aria-labelledby="web">
+        <h2 id="web">Web version</h2>
+        <p>Takes about a minute, with no computer. It opens full screen from your home screen, never expires, and updates itself.</p>
+        <div class="phone-only"><a class="button" href="/">Get the web version</a></div>
+        <p class="computer-only">On your iPhone, open <span class="address" id="address"></span> in Safari and follow the steps.</p>
+      </section>
+
+      <section aria-labelledby="app" hidden>
+        <h2 id="app">iPhone app</h2>
+        <p>The full app, installed from your own Windows PC or Mac with your own free Apple ID. It adds a live map on mile runs and turns the screen sideways for you. <b>Apple makes it stop opening after 7 days unless a computer renews it.</b></p>
+        <p class="phone-only">Do this part on a computer. Open <span class="address" id="address2"></span> there.</p>
+
+        <h3>Install it</h3>
+        <ol>
+          <li><span>On a Windows PC, install <a href="https://www.apple.com/itunes/">iTunes from Apple's website</a>. The Microsoft Store version won't work, so uninstall it first if you have it.</span></li>
+          <li><span>Install <a href="https://sideloadly.io/">Sideloadly</a>. Only download it from sideloadly.io.</span></li>
+          <li><span>Download the app file.<br /><a class="button plain" href="https://github.com/DevyDevelopment/lancer-pt-install/releases/latest/download/LancerPT.ipa">Download LancerPT.ipa</a></span></li>
+          <li><span>Plug in your iPhone with a cable, unlock it and tap <b>Trust</b>.</span></li>
+          <li><span>Drag the app file into Sideloadly, enter your Apple ID and press <b>Start</b>. Sideloadly asks for your Apple ID password. It says this goes only to Apple, but a spare Apple ID is safer than your main one.</span></li>
+          <li><span>On your iPhone, go to <b>Settings &gt; General &gt; VPN &amp; Device Management</b>, tap your Apple ID and trust it.</span></li>
+          <li><span>Go to <b>Settings &gt; Privacy &amp; Security &gt; Developer Mode</b>, turn it on and let the phone restart. Then open Lancer PT.</span></li>
+        </ol>
+
+        <h3>Renew it every 7 days</h3>
+        <p style="margin-top: 8px">Plug your iPhone into the same computer and press <b>Start</b> in Sideloadly again. Don't delete the app first, because that removes your sign-in. Sideloadly can also renew it automatically while the computer is on and your iPhone is plugged in or set up for Wi-Fi.</p>
+      </section>
+
+      <section aria-labelledby="switch" hidden>
+        <h2 id="switch">Switching versions</h2>
+        <p>Save your account with an email in the <b>Me</b> tab first. Then choose <b>Already have an account? Sign in</b> in the other version to keep your scores.</p>
+      </section>
+    </main>
+    <script>
+      document.getElementById('address').textContent = location.host;
+      document.getElementById('address2').textContent = location.host + '/install';
+    </script>
+  </body>
+</html>

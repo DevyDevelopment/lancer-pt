@@ -1,0 +1,23 @@
+// NOT USED. Firebase Storage needs the paid Blaze plan, so profile photos are
+// kept in Firestore instead (see uploadProfilePhoto). firebase.json doesn't deploy this.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Joined cadets only (a profile in Firestore, which needs an access key).
+    function isMember() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/cadets/$(request.auth.uid));
+    }
+    // Profile photos: members can view; you can only replace your own, as an image under 5 MB.
+    match /profiles/{file} {
+      allow read: if isMember();
+      allow write: if isMember()
+        && file == request.auth.uid + '.jpg'
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

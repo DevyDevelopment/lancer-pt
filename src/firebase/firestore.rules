@@ -1,0 +1,183 @@
+rules_version = '2';
+// Lancer PT rules (v2, app-side scoring). There are no Cloud Functions: the app
+// saves sessions and updates points, ranks, boards and totals itself (see
+// src/firebase/scoring.js). These rules keep each cadet to their own data,
+// keep admin-only things admin-only, and keep secrets out of Firestore.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function cadetDoc() { return /databases/$(database)/documents/cadets/$(me()); }
+    // A member has finished onboarding with a valid battalion code.
+    function isMember() { return signedIn() && exists(cadetDoc()); }
+    function isAdmin() { return signedIn() && get(cadetDoc()).data.get('isAdmin', false) == true; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function newKeys() {
+      return resource == null ? request.resource.data.keys() : changed();
+    }
+    function ownerPath() { return /databases/$(database)/documents/admin/owner; }
+    // The very first sign-in on a fresh database: no owner yet, this write
+    // makes the caller the owner, and it carries the one-time setup code that
+    // the reset script printed (setupCodes/{code}, which clients can't read).
+    // Works once, because after it the owner exists.
+    function claimingOwner() {
+      return signedIn() && !exists(ownerPath()) && getAfter(ownerPath()).data.uid == me()
+        && getAfter(ownerPath()).data.setupCode is string
+        && exists(/databases/$(database)/documents/setupCodes/$(getAfter(ownerPath()).data.setupCode));
+    }
+    // Access keys (join codes): 8 to 32 letters, digits or dashes, upper case.
+    function validKeyId(code) { return code.matches('^[A-Z0-9-]{8,32}$'); }
+    function activeKey(code) {
+      return code is string && code.size() > 0
+        && exists(/databases/$(database)/documents/battalion/$(code.upper()))
+        && get(/databases/$(database)/documents/battalion/$(code.upper())).data.get('active', true) == true;
+    }
+
+    // Access keys. Anyone signed in can check one key, but only admins can list
+    // them. Without an active key nobody can join, and without joining nobody
+    // can read anything.
+    match /battalion/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if (isAdmin() || claimingOwner()) && validKeyId(code)
+        && request.resource.data.active is bool;
+      allow update, delete: if isAdmin();
+    }
+
+    // Who set this database up. Written once, by the first sign-in, together
+    // with their admin profile and the first access key.
+    match /admin/owner {
+      allow get: if signedIn();
+      allow create: if claimingOwner()
+        && request.resource.data.keys().hasOnly(['uid', 'setupCode', 'createdAt'])
+        && getAfter(cadetDoc()).data.isAdmin == true;
+      allow update, delete: if false;
+    }
+
+    // Announcement, Cadet of the Week, Iron holders. Secrets never live here.
+    match /admin/config {
+      allow read: if isMember();
+      allow write: if isAdmin()
+        && !('adminPassword' in request.resource.data)
+        && !('anthropicApiKey' in request.resource.data);
+      // The app records who holds IronMan / IronWoman.
+      allow create, update: if isMember() && newKeys().hasOnly(['ironManHolder', 'ironWomanHolder'])
+        && !('adminPassword' in request.resource.data)
+        && !('anthropicApiKey' in request.resource.data);
+    }
+    // Battalion totals: every saved session adds to these.
+    match /admin/stats {
+      allow read: if isMember();
+      allow write: if isAdmin();
+      allow create, update: if isMember() && newKeys().hasOnly(['totalPTMinutes', 'totalSessions']);
+    }
+    // Any other admin-only doc. Rules OR across matches, so config and stats are excluded here.
+    match /admin/{doc} {
+      allow read, write: if isAdmin() && !(doc in ['config', 'stats', 'owner']);
+    }
+
+    match /cadets/{uid} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      // Signup: a fresh profile with an active access key and nothing earned yet.
+      // Only the first sign-in on a fresh database (the owner) starts as admin.
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.get('lancerScore', 0) == 0
+        && request.resource.data.get('tier', 1) == 1
+        && request.resource.data.get('badges', []).size() == 0
+        && !('ribbons' in request.resource.data)
+        && (
+          (request.resource.data.get('isAdmin', false) == false
+            && activeKey(request.resource.data.battalionCode))
+          || (request.resource.data.isAdmin == true && claimingOwner()
+            && existsAfter(/databases/$(database)/documents/battalion/$(request.resource.data.battalionCode)))
+        );
+      // The app keeps your points, rank and badges up to date. Only admins
+      // can grant admin or ribbons.
+      allow update: if signedIn() && me() == uid
+        && !changed().hasAny(['isAdmin', 'ribbons', 'createdAt'])
+        && (!(request.resource.data.get('profilePhotoUrl', null) is string)
+            || request.resource.data.profilePhotoUrl.size() < 450000);
+      allow update, delete: if isAdmin();
+
+      // Comp PT team logs: no Lancer points.
+      match /compPTSessions/{sessionId} {
+        allow read, write: if signedIn() && (me() == uid || isAdmin());
+      }
+    }
+
+    // What every member can see about each other (no age, goals or invites).
+    match /publicProfiles/{uid} {
+      allow read: if isMember();
+      allow write: if signedIn() && (me() == uid || isAdmin());
+    }
+
+    // PT sessions. Saved once and never edited by the cadet; an admin can fix the score.
+    match /scores/{uid}/sessions/{sessionId} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.type in ['pushup', 'plank', 'mile']
+        && request.resource.data.score is number
+        && request.resource.data.score >= 0 && request.resource.data.score <= 200
+        && request.resource.data.get('scoreForRanking', 0) <= request.resource.data.score;
+      allow delete: if signedIn() && me() == uid;
+      allow write: if isAdmin();
+    }
+
+    match /leaderboard/{board}/entries/{uid} {
+      allow read: if isMember();
+      allow write: if signedIn() && me() == uid && board != 'cc'
+        && request.resource.data.uid == uid
+        && request.resource.data.score is number
+        && request.resource.data.score >= 0 && request.resource.data.score <= 10000000;
+      allow delete: if signedIn() && me() == uid && board != 'cc';
+      allow write: if isAdmin();
+    }
+
+    match /cadetChallenge/{uid}/sessions/{sessionId} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /challenges/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    match /compEvents/{eventId} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    match /groupChallenges/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+      // Saving a session adds to the goal's progress.
+      allow update: if isMember() && changed().hasOnly(['current', 'updatedAt']);
+
+      match /members/{uid} {
+        allow read: if isMember();
+        allow write: if isAdmin();
+        // Accept your own invite.
+        allow update: if signedIn() && me() == uid
+          && resource.data.status == 'invited' && request.resource.data.status == 'active'
+          && changed().hasOnly(['status', 'joinedAt', 'updatedAt']);
+        // Your own contribution total, and claiming your finished-goal bonus.
+        allow update: if signedIn() && me() == uid && resource.data.status == 'active'
+          && changed().hasOnly(['total', 'bonusClaimed', 'updatedAt']);
+        // Decline your own invite, or leave.
+        allow delete: if signedIn() && me() == uid;
+      }
+    }
+
+    // One-time setup codes, written only by tools/reset-database. Never readable.
+    match /setupCodes/{code} {
+      allow read, write: if false;
+    }
+
+    match /events/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+  }
+}

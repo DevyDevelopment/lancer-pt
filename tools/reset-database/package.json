@@ -1,0 +1,13 @@
+{
+  "name": "lancerpt-reset-database",
+  "private": true,
+  "type": "module",
+  "description": "Back up, then wipe, the Lancer PT Firebase data. See README.md.",
+  "scripts": {
+    "backup": "node reset.mjs backup",
+    "wipe": "node reset.mjs wipe"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

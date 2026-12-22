@@ -1,0 +1,16 @@
+{
+  "name": "lancerpt-firebase-tests",
+  "private": true,
+  "type": "module",
+  "description": "Runs the Firestore rules and the app-side scoring code against the local Firestore emulator.",
+  "scripts": {
+    "build": "esbuild ../src/firebase/scoring.js ../src/firebase/access.js ../src/hooks/profileGate.js --bundle --format=esm --platform=node --external:firebase --external:firebase/* --external:expo-crypto --outdir=.build --out-extension:.js=.mjs",
+    "test": "npm run build && firebase emulators:exec --project demo-lancer --only auth,firestore \"node app-scoring.test.mjs && node access.test.mjs && node auth.test.mjs && node startup.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "esbuild": "^0.25.12",
+    "firebase": "^12.12.0",
+    "firebase-tools": "^14.27.0"
+  }
+}

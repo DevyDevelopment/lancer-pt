@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Track push-ups, planks and mile runs with your battalion." />
+    <meta name="theme-color" content="#0C0C0B" />
+    <meta name="robots" content="noindex" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Lancer PT" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #0C0C0B; }
+      body { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+      #root { display: flex; height: 100%; flex: 1; }
+      /* iPhones zoom the page when a focused field's text is under 16px. */
+      input, textarea, select { font-size: max(16px, 1em); }
+
+      #install { display: none; }
+      .gate #root { display: none; }
+      .gate body { overflow: auto; }
+      .gate #install {
+        display: block; box-sizing: border-box; min-height: 100%; max-width: 440px; margin: 0 auto;
+        padding: calc(env(safe-area-inset-top) + 48px) 24px calc(env(safe-area-inset-bottom) + 120px);
+        color: #fff; font: 17px/1.45 system-ui, -apple-system, sans-serif;
+      }
+      #install img { width: 76px; height: 76px; border-radius: 17px; display: block; }
+      #install h1 { font-size: 30px; line-height: 1.15; margin: 24px 0 8px; letter-spacing: -0.02em; }
+      #install p { margin: 0; color: #D1D5DB; }
+      #install ol { list-style: none; margin: 32px 0; padding: 0; counter-reset: step; }
+      #install li { counter-increment: step; display: flex; gap: 16px; padding: 16px 0; border-top: 1px solid #2A3039; }
+      #install li::before { content: counter(step); flex: none; width: 20px; color: #FFCC01; font-weight: 700; }
+      #install b { color: #fff; }
+      #install svg { width: 20px; height: 20px; vertical-align: -4px; }
+      #install .note { font-size: 15px; color: #9CA3AF; }
+      #copy {
+        margin-top: 12px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px;
+        background: #FFCC01; color: #0C0C0B; font: 600 17px system-ui, -apple-system, sans-serif;
+      }
+    </style>
+    <script>
+      // iPhone home screen apps don't share storage with Safari. If someone signed up in a
+      // Safari tab and then added the icon, they'd have to start over. So on iPhone, show the
+      // install steps first and only start the app from the home screen.
+      (function () {
+        var ua = navigator.userAgent;
+        var ios = /iPhone|iPod|iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+        if (!ios || installed) return;
+        window.__lancerInstallGate = true;
+        // Links opened inside Instagram, Discord and so on can't add to the home screen.
+        var realBrowser = /Safari\//.test(ua) && /Version\/|CriOS|FxiOS|EdgiOS/.test(ua);
+        document.documentElement.className = realBrowser ? 'gate' : 'gate in-app';
+      })();
+    </script>
+    <style>
+      .for-in-app { display: none; }
+      .in-app .for-in-app { display: block; }
+      .in-app .for-safari { display: none; }
+    </style>
+  </head>
+  <body>
+    <noscript>Lancer PT needs JavaScript turned on.</noscript>
+    <main id="install">
+      <img src="/icons/apple-touch-icon.png" alt="" />
+      <h1>Add Lancer PT to your home screen</h1>
+      <div class="for-safari">
+        <p>It opens full screen like any other app. No App Store and no computer needed.</p>
+        <ol>
+          <li><span>Tap <b>Share</b>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="square with an arrow pointing up"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2" /></svg>.
+            If you don't see it, tap <b>•••</b> first.</span></li>
+          <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+          <li><span>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</span></li>
+          <li><span>Open <b>Lancer PT</b> from your home screen and sign up there.</span></li>
+        </ol>
+        <p class="note">Keep the icon. Deleting it can sign you out, so save your account with an email in the Me tab.</p>
+        <p class="note" style="margin-top: 16px" hidden>Have a computer? You can <a href="/install#app" style="color: #FFCC01">install the iPhone app</a> instead.</p>
+      </div>
+      <div class="for-in-app">
+        <p>This page is open inside another app, which can't add it to your home screen. Copy the link and open it in Safari.</p>
+        <button id="copy" type="button">Copy link</button>
+      </div>
+    </main>
+    <div id="root"></div>
+    <script>
+      document.getElementById('copy').addEventListener('click', function () {
+        var button = this;
+        navigator.clipboard.writeText(location.origin).then(
+          function () { button.textContent = 'Copied. Now open Safari'; },
+          function () { button.textContent = location.origin; }
+        );
+      });
+    </script>
+  </body>
+</html>
