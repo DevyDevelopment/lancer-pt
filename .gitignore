@@ -43,3 +43,7 @@ yarn-error.*
 
 # MoveNet model, downloaded by scripts/fetch-pose-model.js
 assets/models/*.tflite
+
+# Firebase CLI local state and project alias (copy .firebaserc.example)
+.firebase/
+.firebaserc
